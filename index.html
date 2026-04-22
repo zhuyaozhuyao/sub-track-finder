@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>子赛道机会发现工具</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f5f7; color: #1d1d1f; min-height: 100vh; }
+
+  .header { background: linear-gradient(135deg, #ff2d55 0%, #ff6b6b 100%); padding: 40px 24px 32px; text-align: center; }
+  .header h1 { color: #fff; font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+  .header p { color: rgba(255,255,255,0.85); font-size: 14px; line-height: 1.6; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* Section */
+  .section { background: #fff; border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .section-title { font-size: 17px; font-weight: 700; color: #1d1d1f; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .section-title .badge { background: #ff2d55; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .section-desc { font-size: 13px; color: #86868b; margin-bottom: 20px; line-height: 1.5; }
+
+  /* Part 1: 赛道选择 */
+  .track-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .track-tab { padding: 8px 18px; border-radius: 20px; border: 1.5px solid #e0e0e5; background: #fff; cursor: pointer; font-size: 14px; color: #555; transition: all 0.2s; }
+  .track-tab:hover { border-color: #ff2d55; color: #ff2d55; }
+  .track-tab.active { background: #ff2d55; border-color: #ff2d55; color: #fff; font-weight: 600; }
+
+  /* Sub-track cards */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .card { border-radius: 12px; padding: 18px; border: 1.5px solid #f0f0f5; background: #fafafa; transition: all 0.2s; }
+  .card:hover { border-color: #ff2d55; box-shadow: 0 4px 16px rgba(255,45,85,0.1); transform: translateY(-2px); }
+  .card-name { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: #1d1d1f; }
+  .signal-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .signal-label { font-size: 12px; color: #86868b; }
+  .signal-value { font-size: 12px; font-weight: 600; }
+  .signal-dots { display: flex; gap: 3px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #e0e0e5; }
+  .dot.on-green { background: #34c759; }
+  .dot.on-orange { background: #ff9f0a; }
+  .dot.on-red { background: #ff3b30; }
+  .verdict { margin-top: 14px; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center; }
+  .verdict.hot { background: #fff0f3; color: #ff2d55; }
+  .verdict.warm { background: #fff8ec; color: #ff9f0a; }
+  .verdict.cool { background: #f0f0f5; color: #86868b; }
+
+  /* Part 2: 自测工具 */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-item label { display: block; font-size: 12px; color: #86868b; margin-bottom: 6px; font-weight: 500; }
+  .form-item input { width: 100%; padding: 12px 14px; border: 1.5px solid #e0e0e5; border-radius: 10px; font-size: 14px; outline: none; transition: border 0.2s; }
+  .form-item input:focus { border-color: #ff2d55; }
+  .form-item .hint { font-size: 11px; color: #aaa; margin-top: 4px; }
+
+  .calc-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #ff2d55, #ff6b6b); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
+  .calc-btn:hover { opacity: 0.88; }
+
+  .result-box { margin-top: 20px; padding: 20px; border-radius: 12px; display: none; }
+  .result-box.show { display: block; }
+  .result-box.green { background: #f0faf4; border: 1.5px solid #34c759; }
+  .result-box.orange { background: #fff8ec; border: 1.5px solid #ff9f0a; }
+  .result-box.red { background: #fff0f2; border: 1.5px solid #ff3b30; }
+  .result-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+  .result-box.green .result-title { color: #1a7f3c; }
+  .result-box.orange .result-title { color: #b36200; }
+  .result-box.red .result-title { color: #c0001a; }
+  .result-signals { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .result-signal { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .result-signal.pass { background: #d4f0df; color: #1a7f3c; }
+  .result-signal.fail { background: #fde8ec; color: #c0001a; }
+  .result-suggest { font-size: 13px; line-height: 1.7; color: #444; }
+
+  /* 标准说明 */
+  .standard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+  @media (max-width: 600px) { .standard-grid { grid-template-columns: 1fr; } }
+  .std-card { background: #f5f5f7; border-radius: 10px; padding: 14px; }
+  .std-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #1d1d1f; }
+  .std-card p { font-size: 12px; color: #555; line-height: 1.6; }
+  .std-card .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; margin-bottom: 6px; }
+  .tag-green { background: #d4f0df; color: #1a7f3c; }
+  .tag-orange { background: #fff0d4; color: #b36200; }
+  .tag-red { background: #fde8ec; color: #c0001a; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔍 子赛道机会发现工具</h1>
+  <p>在大赛道中识别细分增长信号，找到客户可拓展的 SPU 方向</p>
+</div>
+
+<div class="container">
+
+  <!-- Part 1 -->
+  <div class="section">
+    <div class="section-title">
+      Part 1
+      <span class="badge">预置数据</span>
+      选择大赛道，查看子赛道机会
+    </div>
+    <div class="section-desc">点击大赛道，查看各子赛道的三维信号评分。绿色=值得重点投入，橙色=可关注，灰色=暂缓。</div>
+
+    <div class="track-tabs" id="trackTabs"></div>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+
+  <!-- Part 2 -->
+  <div class="section">
+    <div class="section-title">
+      Part 2
+      <span class="badge">自测</span>
+      输入子赛道数据，自动判断是否值得投入
+    </div>
+    <div class="section-desc">根据你手头的 BI 数据，输入下方三个指标，系统自动给出建议。满足 2 个信号即判定为机会赛道。</div>
+
+    <div class="standard-grid" style="margin-bottom:20px;">
+      <div class="std-card">
+        <span class="tag tag-green">信号一</span>
+        <h4>增速显著</h4>
+        <p>子赛道消耗环比增速 > 大赛道均值 1.5x<br>（例：大赛道 +20%，子赛道需 > +30%）</p>
+      </div>
+      <div class="std-card">
+        <span class="tag tag-orange">信号二</span>
+        <h4>竞争尚少</h4>
+        <p>参战客户少，头部集中度高<br>前 3 名市占率 > 60%</p>
+      </div>
+      <div class="std-card">
+        <span class="tag tag-red">信号三</span>
+        <h4>内容供给不足</h4>
+        <p>搜索词热度上涨，但优质笔记供给不足<br>CTR 仍有上升空间（低于大赛道均值）</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-item">
+        <label>① 子赛道消耗环比增速（%）</label>
+        <input type="number" id="input1" placeholder="如：63" />
+        <div class="hint">大赛道均值是？<input type="number" id="input1b" placeholder="如：30" style="width:80px;padding:4px 8px;margin-left:4px;border:1px solid #ddd;border-radius:6px;font-size:12px;" /></div>
+      </div>
+      <div class="form-item">
+        <label>② 前3名市占率（%）</label>
+        <input type="number" id="input2" placeholder="如：88" />
+        <div class="hint">子赛道参战客户总数：<input type="number" id="input2b" placeholder="如：15" style="width:60px;padding:4px 8px;margin-left:4px;border:1px solid #ddd;border-radius:6px;font-size:12px;" /></div>
+      </div>
+      <div class="form-item">
+        <label>③ 子赛道平均 CTR（%）</label>
+        <input type="number" id="input3" placeholder="如：2.8" step="0.1"/>
+        <div class="hint">大赛道均值 CTR（%）：<input type="number" id="input3b" placeholder="如：3.5" step="0.1" style="width:60px;padding:4px 8px;margin-left:4px;border:1px solid #ddd;border-radius:6px;font-size:12px;" /></div>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">🚀 立即判断</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-signals" id="resultSignals"></div>
+      <div class="result-suggest" id="resultSuggest"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== 预置数据 =====
+const DATA = {
+  "IT培训": [
+    { name: "AI方向", speed: 63, top3: 88, ctrGap: -18, clients: 15,
+      speedBase: 20, note: "FOMO情绪驱动，转行需求激增" },
+    { name: "Java开发", speed: 8, top3: 42, ctrGap: 5, clients: 38,
+      speedBase: 20, note: "成熟赛道，竞争激烈" },
+    { name: "大数据", speed: 22, top3: 55, ctrGap: -5, clients: 22,
+      speedBase: 20, note: "稳步增长，仍有空间" },
+    { name: "网络安全", speed: 35, top3: 72, ctrGap: -12, clients: 11,
+      speedBase: 20, note: "需求上涨，供给不足" },
+    { name: "Python", speed: 18, top3: 38, ctrGap: 2, clients: 30,
+      speedBase: 20, note: "趋于饱和" },
+  ],
+  "职业技能": [
+    { name: "新媒体运营", speed: 45, top3: 65, ctrGap: -8, clients: 18,
+      speedBase: 15, note: "短视频带动需求爆发" },
+    { name: "电商直播", speed: 38, top3: 58, ctrGap: -6, clients: 25,
+      speedBase: 15, note: "竞争加剧但需求仍旺" },
+    { name: "财务会计", speed: 5, top3: 35, ctrGap: 8, clients: 55,
+      speedBase: 15, note: "存量市场，增速放缓" },
+    { name: "人力资源", speed: 12, top3: 44, ctrGap: 3, clients: 32,
+      speedBase: 15, note: "平稳，无明显机会" },
+    { name: "项目管理", speed: 28, top3: 68, ctrGap: -10, clients: 14,
+      speedBase: 15, note: "PMP考证需求升温" },
+  ],
+  "语言培训": [
+    { name: "雅思托福", speed: 20, top3: 50, ctrGap: -2, clients: 28,
+      speedBase: 12, note: "留学需求稳定" },
+    { name: "日语", speed: 42, top3: 70, ctrGap: -14, clients: 16,
+      speedBase: 12, note: "文化出海带动日语热" },
+    { name: "英语口语", speed: 10, top3: 30, ctrGap: 6, clients: 60,
+      speedBase: 12, note: "红海，供给严重过剩" },
+    { name: "韩语", speed: 35, top3: 75, ctrGap: -10, clients: 10,
+      speedBase: 12, note: "小众但增速快" },
+  ],
+  "烹饪教育": [
+    { name: "中餐烹饪", speed: 15, top3: 40, ctrGap: 4, clients: 45,
+      speedBase: 10, note: "传统赛道，增速放缓" },
+    { name: "西点西餐", speed: 30, top3: 62, ctrGap: -8, clients: 20,
+      speedBase: 10, note: "年轻群体兴趣增长" },
+    { name: "网红小吃", speed: 55, top3: 80, ctrGap: -15, clients: 12,
+      speedBase: 10, note: "创业需求驱动，爆发期" },
+    { name: "家庭烘焙", speed: 22, top3: 48, ctrGap: -5, clients: 30,
+      speedBase: 10, note: "兴趣消费稳步增长" },
+  ],
+};
+
+let activeTrack = "IT培训";
+
+function renderTabs() {
+  const tabs = document.getElementById('trackTabs');
+  tabs.innerHTML = '';
+  Object.keys(DATA).forEach(name => {
+    const btn = document.createElement('button');
+    btn.className = 'track-tab' + (name === activeTrack ? ' active' : '');
+    btn.textContent = name;
+    btn.onclick = () => { activeTrack = name; renderTabs(); renderCards(); };
+    tabs.appendChild(btn);
+  });
+}
+
+function getSignals(item) {
+  const s1 = item.speed >= item.speedBase * 1.5;
+  const s2 = item.top3 >= 60 && item.clients <= 20;
+  const s3 = item.ctrGap < 0;
+  return [s1, s2, s3];
+}
+
+function makeDots(val, color) {
+  const level = val ? 3 : 1;
+  let html = '';
+  for (let i = 0; i < 3; i++) {
+    html += `<div class="dot ${i < level ? 'on-' + color : ''}"></div>`;
+  }
+  return `<div class="signal-dots">${html}</div>`;
+}
+
+function renderCards() {
+  const grid = document.getElementById('cardsGrid');
+  const items = DATA[activeTrack];
+  grid.innerHTML = '';
+  items.forEach(item => {
+    const [s1, s2, s3] = getSignals(item);
+    const score = [s1, s2, s3].filter(Boolean).length;
+    const verdict = score >= 2 ? { cls: 'hot', label: '🔥 重点机会赛道' }
+                  : score === 1 ? { cls: 'warm', label: '👀 可持续观察' }
+                  : { cls: 'cool', label: '⏸ 暂缓' };
+    grid.innerHTML += `
+      <div class="card">
+        <div class="card-name">${item.name}</div>
+        <div class="signal-row">
+          <span class="signal-label">① 增速（vs大盘×1.5）</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="signal-value" style="color:${s1?'#34c759':'#ff3b30'}">${item.speed > 0 ? '+' : ''}${item.speed}%</span>
+            ${makeDots(s1, s1 ? 'green' : 'red')}
+          </div>
+        </div>
+        <div class="signal-row">
+          <span class="signal-label">② 头部集中度</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="signal-value" style="color:${s2?'#34c759':'#ff3b30'}">Top3占${item.top3}%·${item.clients}家</span>
+            ${makeDots(s2, s2 ? 'green' : 'red')}
+          </div>
+        </div>
+        <div class="signal-row">
+          <span class="signal-label">③ CTR vs大盘</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="signal-value" style="color:${s3?'#34c759':'#ff3b30'}">${item.ctrGap > 0 ? '+' : ''}${item.ctrGap}%</span>
+            ${makeDots(s3, s3 ? 'green' : 'red')}
+          </div>
+        </div>
+        <div class="verdict ${verdict.cls}">${verdict.label}</div>
+        <div style="font-size:11px;color:#86868b;margin-top:8px;">${item.note}</div>
+      </div>`;
+  });
+}
+
+// ===== Part 2 计算 =====
+function calculate() {
+  const speed = parseFloat(document.getElementById('input1').value);
+  const speedBase = parseFloat(document.getElementById('input1b').value);
+  const top3 = parseFloat(document.getElementById('input2').value);
+  const clients = parseFloat(document.getElementById('input2b').value);
+  const ctr = parseFloat(document.getElementById('input3').value);
+  const ctrBase = parseFloat(document.getElementById('input3b').value);
+
+  if (isNaN(speed) || isNaN(top3) || isNaN(ctr)) {
+    alert('请至少填写三个主要指标（增速/市占率/CTR）');
+    return;
+  }
+
+  const s1 = !isNaN(speedBase) ? speed >= speedBase * 1.5 : speed >= 30;
+  const s2 = top3 >= 60 && (!isNaN(clients) ? clients <= 20 : true);
+  const s3 = !isNaN(ctrBase) ? ctr < ctrBase : ctr < 3.0;
+  const score = [s1, s2, s3].filter(Boolean).length;
+
+  const box = document.getElementById('resultBox');
+  const title = document.getElementById('resultTitle');
+  const signals = document.getElementById('resultSignals');
+  const suggest = document.getElementById('resultSuggest');
+
+  box.className = 'result-box show ' + (score >= 2 ? 'green' : score === 1 ? 'orange' : 'red');
+
+  const labels = ['① 增速显著', '② 竞争尚少', '③ 内容供给不足'];
+  const results = [s1, s2, s3];
+  signals.innerHTML = labels.map((l, i) =>
+    `<span class="result-signal ${results[i] ? 'pass' : 'fail'}">${results[i] ? '✅' : '❌'} ${l}</span>`
+  ).join('');
+
+  if (score >= 2) {
+    title.textContent = `🔥 满足 ${score}/3 个信号——重点机会赛道`;
+    suggest.innerHTML = `建议立即行动：<br>
+    • <strong>找到已在该子赛道有成绩的客户</strong>，用 Skill 产出完整 Case 报告<br>
+    • 识别同赛道内<strong>还未入局</strong>的存量客户，主动推 SPU 拓展<br>
+    • 提案时用子赛道数据做背书，增加说服力`;
+  } else if (score === 1) {
+    title.textContent = `👀 满足 ${score}/3 个信号——可持续观察`;
+    suggest.innerHTML = `暂不具备全面投入条件，建议：<br>
+    • 每月跟踪该子赛道消耗环比变化<br>
+    • 关注是否有新客户入局（参战客户数变化）<br>
+    • 等待满足第 2 个信号时再启动报告`;
+  } else {
+    title.textContent = `⏸ 满足 ${score}/3 个信号——暂缓`;
+    suggest.innerHTML = `该子赛道当前机会不明显，资源建议优先投入其他赛道。<br>
+    • 可记录当前数据作为基线，半年后再复盘<br>
+    • 若客户有强烈意愿，可做轻量尝试，但不建议重仓`;
+  }
+
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Init
+renderTabs();
+renderCards();
+</script>
+</body>
+</html>
