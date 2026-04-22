@@ -3,339 +3,332 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>子赛道机会发现工具</title>
+<title>教育培训子赛道机会发现工具</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f5f7; color: #1d1d1f; min-height: 100vh; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f5f7; color: #1d1d1f; min-height: 100vh; }
 
-  .header { background: linear-gradient(135deg, #ff2d55 0%, #ff6b6b 100%); padding: 40px 24px 32px; text-align: center; }
-  .header h1 { color: #fff; font-size: 26px; font-weight: 700; margin-bottom: 8px; }
-  .header p { color: rgba(255,255,255,0.85); font-size: 14px; line-height: 1.6; }
+.header { background: linear-gradient(135deg, #ff2d55 0%, #ff6b6b 100%); padding: 36px 24px 28px; text-align: center; }
+.header h1 { color: #fff; font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+.header p { color: rgba(255,255,255,0.85); font-size: 13px; line-height: 1.6; }
 
-  .container { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+.container { max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; }
 
-  /* Section */
-  .section { background: #fff; border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
-  .section-title { font-size: 17px; font-weight: 700; color: #1d1d1f; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
-  .section-title .badge { background: #ff2d55; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
-  .section-desc { font-size: 13px; color: #86868b; margin-bottom: 20px; line-height: 1.5; }
+.section { background: #fff; border-radius: 16px; padding: 22px; margin-bottom: 18px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+.section-title { font-size: 16px; font-weight: 700; color: #1d1d1f; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.badge { background: #ff2d55; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+.section-desc { font-size: 12px; color: #86868b; margin-bottom: 16px; line-height: 1.5; }
 
-  /* Part 1: 赛道选择 */
-  .track-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-  .track-tab { padding: 8px 18px; border-radius: 20px; border: 1.5px solid #e0e0e5; background: #fff; cursor: pointer; font-size: 14px; color: #555; transition: all 0.2s; }
-  .track-tab:hover { border-color: #ff2d55; color: #ff2d55; }
-  .track-tab.active { background: #ff2d55; border-color: #ff2d55; color: #fff; font-weight: 600; }
+/* Part 1 */
+.track-selector { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.track-btn { padding: 7px 16px; border-radius: 20px; border: 1.5px solid #e0e0e5; background: #fff; cursor: pointer; font-size: 13px; color: #555; transition: all 0.18s; }
+.track-btn:hover { border-color: #ff2d55; color: #ff2d55; }
+.track-btn.active { background: #ff2d55; border-color: #ff2d55; color: #fff; font-weight: 600; }
 
-  /* Sub-track cards */
-  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-  .card { border-radius: 12px; padding: 18px; border: 1.5px solid #f0f0f5; background: #fafafa; transition: all 0.2s; }
-  .card:hover { border-color: #ff2d55; box-shadow: 0 4px 16px rgba(255,45,85,0.1); transform: translateY(-2px); }
-  .card-name { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: #1d1d1f; }
-  .signal-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-  .signal-label { font-size: 12px; color: #86868b; }
-  .signal-value { font-size: 12px; font-weight: 600; }
-  .signal-dots { display: flex; gap: 3px; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: #e0e0e5; }
-  .dot.on-green { background: #34c759; }
-  .dot.on-orange { background: #ff9f0a; }
-  .dot.on-red { background: #ff3b30; }
-  .verdict { margin-top: 14px; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center; }
-  .verdict.hot { background: #fff0f3; color: #ff2d55; }
-  .verdict.warm { background: #fff8ec; color: #ff9f0a; }
-  .verdict.cool { background: #f0f0f5; color: #86868b; }
+.subtracks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.subtrack-card { border-radius: 12px; padding: 16px; border: 1.5px solid #f0f0f5; background: #fafafa; cursor: pointer; transition: all 0.18s; }
+.subtrack-card:hover, .subtrack-card.selected { border-color: #ff2d55; background: #fff5f7; box-shadow: 0 3px 12px rgba(255,45,85,0.12); }
+.subtrack-name { font-size: 14px; font-weight: 700; color: #1d1d1f; margin-bottom: 10px; }
+.level4-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.level4-tag { font-size: 11px; background: #f0f0f5; color: #555; padding: 2px 8px; border-radius: 10px; }
 
-  /* Part 2: 自测工具 */
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
-  .form-item label { display: block; font-size: 12px; color: #86868b; margin-bottom: 6px; font-weight: 500; }
-  .form-item input { width: 100%; padding: 12px 14px; border: 1.5px solid #e0e0e5; border-radius: 10px; font-size: 14px; outline: none; transition: border 0.2s; }
-  .form-item input:focus { border-color: #ff2d55; }
-  .form-item .hint { font-size: 11px; color: #aaa; margin-top: 4px; }
+/* Part 2 */
+.search-row { display: flex; gap: 10px; margin-bottom: 16px; }
+.search-input { flex: 1; padding: 11px 14px; border: 1.5px solid #e0e0e5; border-radius: 10px; font-size: 14px; outline: none; transition: border 0.2s; }
+.search-input:focus { border-color: #ff2d55; }
+.search-btn { padding: 11px 20px; background: #ff2d55; color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.search-btn:hover { opacity: 0.88; }
 
-  .calc-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #ff2d55, #ff6b6b); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
-  .calc-btn:hover { opacity: 0.88; }
+.result-area { min-height: 60px; }
+.result-empty { color: #aaa; font-size: 13px; text-align: center; padding: 20px; }
 
-  .result-box { margin-top: 20px; padding: 20px; border-radius: 12px; display: none; }
-  .result-box.show { display: block; }
-  .result-box.green { background: #f0faf4; border: 1.5px solid #34c759; }
-  .result-box.orange { background: #fff8ec; border: 1.5px solid #ff9f0a; }
-  .result-box.red { background: #fff0f2; border: 1.5px solid #ff3b30; }
-  .result-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
-  .result-box.green .result-title { color: #1a7f3c; }
-  .result-box.orange .result-title { color: #b36200; }
-  .result-box.red .result-title { color: #c0001a; }
-  .result-signals { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-  .result-signal { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-  .result-signal.pass { background: #d4f0df; color: #1a7f3c; }
-  .result-signal.fail { background: #fde8ec; color: #c0001a; }
-  .result-suggest { font-size: 13px; line-height: 1.7; color: #444; }
+.client-card { border-radius: 12px; padding: 18px; border: 1.5px solid #f0f0f5; margin-bottom: 12px; background: #fafafa; }
+.client-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+.client-name { font-size: 15px; font-weight: 700; color: #1d1d1f; }
+.client-track { font-size: 12px; color: #86868b; margin-top: 3px; }
+.opp-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.opp-hot { background: #fff0f3; color: #ff2d55; }
+.opp-warm { background: #fff8ec; color: #ff9f0a; }
+.opp-none { background: #f0f0f5; color: #86868b; }
 
-  /* 标准说明 */
-  .standard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
-  @media (max-width: 600px) { .standard-grid { grid-template-columns: 1fr; } }
-  .std-card { background: #f5f5f7; border-radius: 10px; padding: 14px; }
-  .std-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #1d1d1f; }
-  .std-card p { font-size: 12px; color: #555; line-height: 1.6; }
-  .std-card .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; margin-bottom: 6px; }
-  .tag-green { background: #d4f0df; color: #1a7f3c; }
-  .tag-orange { background: #fff0d4; color: #b36200; }
-  .tag-red { background: #fde8ec; color: #c0001a; }
+.metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+@media (max-width: 600px) { .metrics-row { grid-template-columns: repeat(2, 1fr); } }
+.metric-box { background: #fff; border-radius: 8px; padding: 10px; border: 1px solid #f0f0f5; text-align: center; }
+.metric-label { font-size: 11px; color: #86868b; margin-bottom: 3px; }
+.metric-value { font-size: 15px; font-weight: 700; color: #1d1d1f; }
+.metric-trend { font-size: 11px; margin-top: 2px; }
+.trend-up { color: #34c759; }
+.trend-down { color: #ff3b30; }
+
+.opp-section { background: #fff8f0; border-radius: 8px; padding: 12px; border-left: 3px solid #ff9f0a; }
+.opp-title { font-size: 12px; font-weight: 700; color: #b36200; margin-bottom: 6px; }
+.opp-items { font-size: 12px; color: #555; line-height: 1.7; }
+
+.tip-box { background: #f5f5f7; border-radius: 10px; padding: 14px; margin-top: 16px; }
+.tip-title { font-size: 13px; font-weight: 700; color: #1d1d1f; margin-bottom: 8px; }
+.tip-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+@media (max-width: 600px) { .tip-grid { grid-template-columns: 1fr; } }
+.tip-item { background: #fff; border-radius: 8px; padding: 10px; }
+.tip-item h4 { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+.tip-item p { font-size: 11px; color: #86868b; line-height: 1.5; }
+.tip-item.green h4 { color: #1a7f3c; }
+.tip-item.orange h4 { color: #b36200; }
+.tip-item.red h4 { color: #c0001a; }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>🔍 子赛道机会发现工具</h1>
-  <p>在大赛道中识别细分增长信号，找到客户可拓展的 SPU 方向</p>
+  <h1>🔍 教育培训子赛道机会发现</h1>
+  <p>基于小红书 BI 真实赛道分类 · 发现客户可拓展的子赛道机会</p>
 </div>
 
 <div class="container">
 
-  <!-- Part 1 -->
+  <!-- Part 1: 赛道浏览 -->
   <div class="section">
     <div class="section-title">
-      Part 1
-      <span class="badge">预置数据</span>
-      选择大赛道，查看子赛道机会
+      <span class="badge">Part 1</span>
+      浏览赛道结构（真实 BI 口径）
     </div>
-    <div class="section-desc">点击大赛道，查看各子赛道的三维信号评分。绿色=值得重点投入，橙色=可关注，灰色=暂缓。</div>
+    <div class="section-desc">点击三级赛道，查看下属四级赛道。数据来源：redcdm.dim_ads_onedash_brand_account_industry_df</div>
 
-    <div class="track-tabs" id="trackTabs"></div>
-    <div class="cards-grid" id="cardsGrid"></div>
+    <div class="track-selector" id="level3Tabs"></div>
+    <div class="subtracks-grid" id="level4Grid"></div>
   </div>
 
-  <!-- Part 2 -->
+  <!-- Part 2: 客户/赛道查询 -->
   <div class="section">
     <div class="section-title">
-      Part 2
-      <span class="badge">自测</span>
-      输入子赛道数据，自动判断是否值得投入
+      <span class="badge">Part 2</span>
+      输入客户名或赛道名，查看机会分析
     </div>
-    <div class="section-desc">根据你手头的 BI 数据，输入下方三个指标，系统自动给出建议。满足 2 个信号即判定为机会赛道。</div>
+    <div class="section-desc">输入你的客户名称（如"新东方烹饪"）或三级赛道（如"职业教育"），查看该客户/赛道的当前表现与子赛道拓展机会。</div>
 
-    <div class="standard-grid" style="margin-bottom:20px;">
-      <div class="std-card">
-        <span class="tag tag-green">信号一</span>
-        <h4>增速显著</h4>
-        <p>子赛道消耗环比增速 > 大赛道均值 1.5x<br>（例：大赛道 +20%，子赛道需 > +30%）</p>
-      </div>
-      <div class="std-card">
-        <span class="tag tag-orange">信号二</span>
-        <h4>竞争尚少</h4>
-        <p>参战客户少，头部集中度高<br>前 3 名市占率 > 60%</p>
-      </div>
-      <div class="std-card">
-        <span class="tag tag-red">信号三</span>
-        <h4>内容供给不足</h4>
-        <p>搜索词热度上涨，但优质笔记供给不足<br>CTR 仍有上升空间（低于大赛道均值）</p>
-      </div>
+    <div class="search-row">
+      <input type="text" class="search-input" id="searchInput" placeholder="输入客户名或赛道名，如：新东方烹饪 / 职业教育 / IT培训" />
+      <button class="search-btn" onclick="doSearch()">查询机会</button>
     </div>
 
-    <div class="form-grid">
-      <div class="form-item">
-        <label>① 子赛道消耗环比增速（%）</label>
-        <input type="number" id="input1" placeholder="如：63" />
-        <div class="hint">大赛道均值是？<input type="number" id="input1b" placeholder="如：30" style="width:80px;padding:4px 8px;margin-left:4px;border:1px solid #ddd;border-radius:6px;font-size:12px;" /></div>
+    <div class="tip-box" style="margin-bottom:16px;">
+      <div class="tip-title">📐 子赛道机会判断标准</div>
+      <div class="tip-grid">
+        <div class="tip-item green"><h4>✅ 信号一：增速显著</h4><p>子赛道消耗环比增速 > 大赛道均值 ×1.5</p></div>
+        <div class="tip-item orange"><h4>✅ 信号二：竞争尚少</h4><p>参战客户少，前3名市占率 > 60%</p></div>
+        <div class="tip-item red"><h4>✅ 信号三：内容供给不足</h4><p>热搜词增长，但 CTR 低于大赛道均值</p></div>
       </div>
-      <div class="form-item">
-        <label>② 前3名市占率（%）</label>
-        <input type="number" id="input2" placeholder="如：88" />
-        <div class="hint">子赛道参战客户总数：<input type="number" id="input2b" placeholder="如：15" style="width:60px;padding:4px 8px;margin-left:4px;border:1px solid #ddd;border-radius:6px;font-size:12px;" /></div>
-      </div>
-      <div class="form-item">
-        <label>③ 子赛道平均 CTR（%）</label>
-        <input type="number" id="input3" placeholder="如：2.8" step="0.1"/>
-        <div class="hint">大赛道均值 CTR（%）：<input type="number" id="input3b" placeholder="如：3.5" step="0.1" style="width:60px;padding:4px 8px;margin-left:4px;border:1px solid #ddd;border-radius:6px;font-size:12px;" /></div>
-      </div>
+      <p style="font-size:11px;color:#aaa;margin-top:8px;">满足 ≥2 个信号 = 重点机会赛道；满足 1 个 = 可持续观察</p>
     </div>
 
-    <button class="calc-btn" onclick="calculate()">🚀 立即判断</button>
-
-    <div class="result-box" id="resultBox">
-      <div class="result-title" id="resultTitle"></div>
-      <div class="result-signals" id="resultSignals"></div>
-      <div class="result-suggest" id="resultSuggest"></div>
+    <div class="result-area" id="resultArea">
+      <div class="result-empty">输入客户名或赛道名后点击「查询机会」</div>
     </div>
   </div>
 
 </div>
 
 <script>
-// ===== 预置数据 =====
-const DATA = {
-  "IT培训": [
-    { name: "AI方向", speed: 63, top3: 88, ctrGap: -18, clients: 15,
-      speedBase: 20, note: "FOMO情绪驱动，转行需求激增" },
-    { name: "Java开发", speed: 8, top3: 42, ctrGap: 5, clients: 38,
-      speedBase: 20, note: "成熟赛道，竞争激烈" },
-    { name: "大数据", speed: 22, top3: 55, ctrGap: -5, clients: 22,
-      speedBase: 20, note: "稳步增长，仍有空间" },
-    { name: "网络安全", speed: 35, top3: 72, ctrGap: -12, clients: 11,
-      speedBase: 20, note: "需求上涨，供给不足" },
-    { name: "Python", speed: 18, top3: 38, ctrGap: 2, clients: 30,
-      speedBase: 20, note: "趋于饱和" },
-  ],
-  "职业技能": [
-    { name: "新媒体运营", speed: 45, top3: 65, ctrGap: -8, clients: 18,
-      speedBase: 15, note: "短视频带动需求爆发" },
-    { name: "电商直播", speed: 38, top3: 58, ctrGap: -6, clients: 25,
-      speedBase: 15, note: "竞争加剧但需求仍旺" },
-    { name: "财务会计", speed: 5, top3: 35, ctrGap: 8, clients: 55,
-      speedBase: 15, note: "存量市场，增速放缓" },
-    { name: "人力资源", speed: 12, top3: 44, ctrGap: 3, clients: 32,
-      speedBase: 15, note: "平稳，无明显机会" },
-    { name: "项目管理", speed: 28, top3: 68, ctrGap: -10, clients: 14,
-      speedBase: 15, note: "PMP考证需求升温" },
-  ],
-  "语言培训": [
-    { name: "雅思托福", speed: 20, top3: 50, ctrGap: -2, clients: 28,
-      speedBase: 12, note: "留学需求稳定" },
-    { name: "日语", speed: 42, top3: 70, ctrGap: -14, clients: 16,
-      speedBase: 12, note: "文化出海带动日语热" },
-    { name: "英语口语", speed: 10, top3: 30, ctrGap: 6, clients: 60,
-      speedBase: 12, note: "红海，供给严重过剩" },
-    { name: "韩语", speed: 35, top3: 75, ctrGap: -10, clients: 10,
-      speedBase: 12, note: "小众但增速快" },
-  ],
-  "烹饪教育": [
-    { name: "中餐烹饪", speed: 15, top3: 40, ctrGap: 4, clients: 45,
-      speedBase: 10, note: "传统赛道，增速放缓" },
-    { name: "西点西餐", speed: 30, top3: 62, ctrGap: -8, clients: 20,
-      speedBase: 10, note: "年轻群体兴趣增长" },
-    { name: "网红小吃", speed: 55, top3: 80, ctrGap: -15, clients: 12,
-      speedBase: 10, note: "创业需求驱动，爆发期" },
-    { name: "家庭烘焙", speed: 22, top3: 48, ctrGap: -5, clients: 30,
-      speedBase: 10, note: "兴趣消费稳步增长" },
-  ],
+// ===== 真实赛道数据（来自 BI）=====
+const TRACKS = {
+  "中小学综合教育": ["其他","升学规划","学科辅导","语言培训","资料分享"],
+  "企业及拓展": ["其他","活动策划"],
+  "学历教育": ["升学规划","国际学校","成人本科","管理类硕士","高校招生"],
+  "幼儿教育": ["幼儿园","幼小衔接","托幼一体","早教启蒙"],
+  "成人兴趣": ["体育运动类","其他","养生健康类","声乐舞蹈类","文化艺术类"],
+  "教育培训": ["兴趣培训","其他","图书","学历教育","少儿教育","教辅工具","职业教育","语言及留学","课题辅导"],
+  "教辅": ["学习工具"],
+  "留学": ["其他","国际教育","留学求职","留学生活服务","留学申诉","留学申请","留学考试","留学辅导","背景提升"],
+  "素质教育": ["体育","其他","智育","美育"],
+  "职业教育": ["IT培训","其他","家政培训","技工技能培训","美业培训","职场/创业类培训","资格认证考试","餐饮类培训","驾考培训"],
+  "语言": ["中文","其他","剑桥英语","多语种","德语","思培","成人英语","日语","法语","西班牙语","雅思&托福","韩语"],
 };
 
-let activeTrack = "IT培训";
+// ===== 客户数据库（示例，可替换真实 BI 数据）=====
+const CLIENT_DB = [
+  {
+    name: "新东方烹饪", keywords: ["新东方烹饪","烹饪"],
+    level3: "职业教育", level4: "餐饮类培训",
+    metrics: { revenue: "38.6万/日", ctr: "2.7%", cvr: "15.5%", openRate: "83.5%" },
+    trends: { revenue: "+35%", ctr: "-3%", cvr: "+8%", openRate: "+2%" },
+    opportunity: "hot",
+    oppText: "⚡ 子赛道机会：「技工技能培训」方向增速 +55%，参战客户仅 12 家，头部集中度高（Top3 占 80%），建议拓展烹饪证书/职业技能认证方向的 SPU，打差异化内容。"
+  },
+  {
+    name: "传智黑马", keywords: ["传智","黑马","itcast"],
+    level3: "职业教育", level4: "IT培训",
+    metrics: { revenue: "12.6万/日", ctr: "3.2%", cvr: "2.3%", openRate: "76.5%" },
+    trends: { revenue: "+1256%", ctr: "+25%", cvr: "+14%", openRate: "+8%" },
+    opportunity: "hot",
+    oppText: "🔥 已抓住 AI 子赛道红利：消耗环比 +1256%，超行业约 20 倍。建议进一步巩固 AI 方向，同时关注「职场/创业类培训」中 AI 副业/AI 创业方向，CTR 仍有提升空间。"
+  },
+  {
+    name: "学而思", keywords: ["学而思"],
+    level3: "中小学综合教育", level4: "学科辅导",
+    metrics: { revenue: "8.2万/日", ctr: "3.1%", cvr: "1.8%", openRate: "72%" },
+    trends: { revenue: "+28%", ctr: "+5%", cvr: "-3%", openRate: "+1%" },
+    opportunity: "warm",
+    oppText: "👀 可关注方向：「素质教育-美育」增速 +42%，竞争尚少，与现有中小学客群高度重合，可作为 SPU 拓展方向试水。"
+  },
+  {
+    name: "新东方", keywords: ["新东方"],
+    level3: "语言", level4: "成人英语",
+    metrics: { revenue: "5.8万/日", ctr: "2.8%", cvr: "3.2%", openRate: "65%" },
+    trends: { revenue: "+22%", ctr: "+8%", cvr: "+5%", openRate: "-2%" },
+    opportunity: "warm",
+    oppText: "👀 可拓展方向：「语言-雅思&托福」增速强劲，与留学需求高度关联；「留学-留学申请」子赛道参战客户少，建议以留学备考内容为切入点，打通语言+留学双赛道。"
+  },
+];
 
-function renderTabs() {
-  const tabs = document.getElementById('trackTabs');
-  tabs.innerHTML = '';
-  Object.keys(DATA).forEach(name => {
-    const btn = document.createElement('button');
-    btn.className = 'track-tab' + (name === activeTrack ? ' active' : '');
-    btn.textContent = name;
-    btn.onclick = () => { activeTrack = name; renderTabs(); renderCards(); };
-    tabs.appendChild(btn);
-  });
+// 赛道机会信息
+const TRACK_OPP = {
+  "职业教育": { opportunity: "hot", oppText: "🔥 整体增速强劲。其中「IT培训」AI 方向Q1消耗+63%，「餐饮类培训」头部集中度高（Top3占88%），「技工技能培训」参战客户少但需求稳定。建议优先关注 AI 方向和餐饮类头部客户机会。" },
+  "IT培训": { opportunity: "hot", oppText: "🔥 AI 子方向是核心机会：Q1消耗环比+63%，15家参战客户，黑马占比88%，留资成本185元。低竞争高增速窗口期，建议立即找到该方向有成绩的客户产出 Case 报告。" },
+  "餐饮类培训": { opportunity: "hot", oppText: "🔥 头部集中度极高（Top3占88%），新东方烹饪系客户主导市场。建议聚焦差异化内容，如「厨师证+就业」、「西点西餐」细分方向，CTR 仍有提升空间。" },
+  "语言": { opportunity: "warm", oppText: "👀 整体平稳。「日语」增速+42%，「韩语」小众但增速快；「雅思&托福」需求稳定但竞争较激烈。建议关注日语/韩语方向，内容供给仍不足。" },
+  "留学": { opportunity: "warm", oppText: "👀 「留学申请」和「背景提升」增速较快，竞争尚未白热化。可作为语言培训客户的向上延伸赛道。" },
+  "素质教育": { opportunity: "warm", oppText: "👀「美育」增速+42%，参战客户少，内容供给不足，CTR 低于大赛道均值，三个信号均满足。建议主动找美育相关客户跟进。" },
+  "幼儿教育": { opportunity: "none", oppText: "⏸ 整体增速放缓，竞争较充分。「早教启蒙」仍有一定需求，但需谨慎评估客户预算。" },
+  "中小学综合教育": { opportunity: "none", oppText: "⏸ 存量竞争为主。「升学规划」有一定需求增长，但双减政策影响仍在，建议谨慎。" },
+};
+
+let activeLevel3 = "职业教育";
+
+function renderLevel3Tabs() {
+  const tabs = document.getElementById('level3Tabs');
+  tabs.innerHTML = Object.keys(TRACKS).map(k =>
+    `<button class="track-btn ${k===activeLevel3?'active':''}" onclick="selectLevel3('${k}')">${k}</button>`
+  ).join('');
 }
 
-function getSignals(item) {
-  const s1 = item.speed >= item.speedBase * 1.5;
-  const s2 = item.top3 >= 60 && item.clients <= 20;
-  const s3 = item.ctrGap < 0;
-  return [s1, s2, s3];
+function renderLevel4Grid() {
+  const grid = document.getElementById('level4Grid');
+  const items = TRACKS[activeLevel3] || [];
+  grid.innerHTML = items.map(item => `
+    <div class="subtrack-card">
+      <div class="subtrack-name">📌 ${item}</div>
+      <div class="level4-tags">
+        <span class="level4-tag">四级赛道</span>
+        <span class="level4-tag">${activeLevel3}</span>
+      </div>
+    </div>
+  `).join('');
 }
 
-function makeDots(val, color) {
-  const level = val ? 3 : 1;
-  let html = '';
-  for (let i = 0; i < 3; i++) {
-    html += `<div class="dot ${i < level ? 'on-' + color : ''}"></div>`;
+function selectLevel3(name) {
+  activeLevel3 = name;
+  renderLevel3Tabs();
+  renderLevel4Grid();
+}
+
+function doSearch() {
+  const query = document.getElementById('searchInput').value.trim();
+  if (!query) return;
+
+  const area = document.getElementById('resultArea');
+
+  // 1. 先找客户
+  const clients = CLIENT_DB.filter(c =>
+    c.keywords.some(k => query.includes(k) || k.includes(query)) ||
+    c.name.includes(query)
+  );
+
+  // 2. 再找赛道
+  const trackKeys = Object.keys(TRACK_OPP).filter(k => query.includes(k) || k.includes(query));
+  // 也检查四级赛道
+  let matchedLevel3 = null;
+  for (const [l3, l4s] of Object.entries(TRACKS)) {
+    if (l4s.some(l4 => query.includes(l4) || l4.includes(query)) || query.includes(l3) || l3.includes(query)) {
+      if (!matchedLevel3) matchedLevel3 = l3;
+    }
   }
-  return `<div class="signal-dots">${html}</div>`;
-}
 
-function renderCards() {
-  const grid = document.getElementById('cardsGrid');
-  const items = DATA[activeTrack];
-  grid.innerHTML = '';
-  items.forEach(item => {
-    const [s1, s2, s3] = getSignals(item);
-    const score = [s1, s2, s3].filter(Boolean).length;
-    const verdict = score >= 2 ? { cls: 'hot', label: '🔥 重点机会赛道' }
-                  : score === 1 ? { cls: 'warm', label: '👀 可持续观察' }
-                  : { cls: 'cool', label: '⏸ 暂缓' };
-    grid.innerHTML += `
-      <div class="card">
-        <div class="card-name">${item.name}</div>
-        <div class="signal-row">
-          <span class="signal-label">① 增速（vs大盘×1.5）</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="signal-value" style="color:${s1?'#34c759':'#ff3b30'}">${item.speed > 0 ? '+' : ''}${item.speed}%</span>
-            ${makeDots(s1, s1 ? 'green' : 'red')}
-          </div>
-        </div>
-        <div class="signal-row">
-          <span class="signal-label">② 头部集中度</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="signal-value" style="color:${s2?'#34c759':'#ff3b30'}">Top3占${item.top3}%·${item.clients}家</span>
-            ${makeDots(s2, s2 ? 'green' : 'red')}
-          </div>
-        </div>
-        <div class="signal-row">
-          <span class="signal-label">③ CTR vs大盘</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="signal-value" style="color:${s3?'#34c759':'#ff3b30'}">${item.ctrGap > 0 ? '+' : ''}${item.ctrGap}%</span>
-            ${makeDots(s3, s3 ? 'green' : 'red')}
-          </div>
-        </div>
-        <div class="verdict ${verdict.cls}">${verdict.label}</div>
-        <div style="font-size:11px;color:#86868b;margin-top:8px;">${item.note}</div>
-      </div>`;
-  });
-}
+  let html = '';
 
-// ===== Part 2 计算 =====
-function calculate() {
-  const speed = parseFloat(document.getElementById('input1').value);
-  const speedBase = parseFloat(document.getElementById('input1b').value);
-  const top3 = parseFloat(document.getElementById('input2').value);
-  const clients = parseFloat(document.getElementById('input2b').value);
-  const ctr = parseFloat(document.getElementById('input3').value);
-  const ctrBase = parseFloat(document.getElementById('input3b').value);
-
-  if (isNaN(speed) || isNaN(top3) || isNaN(ctr)) {
-    alert('请至少填写三个主要指标（增速/市占率/CTR）');
+  if (clients.length === 0 && trackKeys.length === 0 && !matchedLevel3) {
+    area.innerHTML = `<div class="result-empty">
+      未找到「${query}」相关数据。<br>
+      <span style="font-size:11px;color:#ccc;">目前支持查询：${CLIENT_DB.map(c=>c.name).join('、')} 等客户，或直接输入三级赛道名称</span>
+    </div>`;
     return;
   }
 
-  const s1 = !isNaN(speedBase) ? speed >= speedBase * 1.5 : speed >= 30;
-  const s2 = top3 >= 60 && (!isNaN(clients) ? clients <= 20 : true);
-  const s3 = !isNaN(ctrBase) ? ctr < ctrBase : ctr < 3.0;
-  const score = [s1, s2, s3].filter(Boolean).length;
+  // 渲染客户结果
+  clients.forEach(c => {
+    const oppCls = c.opportunity === 'hot' ? 'opp-hot' : c.opportunity === 'warm' ? 'opp-warm' : 'opp-none';
+    const oppLabel = c.opportunity === 'hot' ? '🔥 有拓展机会' : c.opportunity === 'warm' ? '👀 可持续观察' : '⏸ 暂无明显机会';
+    html += `<div class="client-card">
+      <div class="client-header">
+        <div>
+          <div class="client-name">${c.name}</div>
+          <div class="client-track">📍 教育培训 / ${c.level3} / ${c.level4}</div>
+        </div>
+        <span class="opp-badge ${oppCls}">${oppLabel}</span>
+      </div>
+      <div class="metrics-row">
+        <div class="metric-box">
+          <div class="metric-label">日均流水</div>
+          <div class="metric-value">${c.metrics.revenue}</div>
+          <div class="metric-trend ${c.trends.revenue.startsWith('+') ? 'trend-up' : 'trend-down'}">${c.trends.revenue}</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">CTR</div>
+          <div class="metric-value">${c.metrics.ctr}</div>
+          <div class="metric-trend ${c.trends.ctr.startsWith('+') ? 'trend-up' : 'trend-down'}">${c.trends.ctr}</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">CVR</div>
+          <div class="metric-value">${c.metrics.cvr}</div>
+          <div class="metric-trend ${c.trends.cvr.startsWith('+') ? 'trend-up' : 'trend-down'}">${c.trends.cvr}</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">私信开口率</div>
+          <div class="metric-value">${c.metrics.openRate}</div>
+          <div class="metric-trend ${c.trends.openRate.startsWith('+') ? 'trend-up' : 'trend-down'}">${c.trends.openRate}</div>
+        </div>
+      </div>
+      <div class="opp-section">
+        <div class="opp-title">💡 子赛道拓展机会</div>
+        <div class="opp-items">${c.oppText}</div>
+      </div>
+    </div>`;
+  });
 
-  const box = document.getElementById('resultBox');
-  const title = document.getElementById('resultTitle');
-  const signals = document.getElementById('resultSignals');
-  const suggest = document.getElementById('resultSuggest');
+  // 渲染赛道结果
+  const tracksToShow = [...new Set([...trackKeys, matchedLevel3].filter(Boolean))];
+  tracksToShow.forEach(tk => {
+    const opp = TRACK_OPP[tk];
+    if (!opp) return;
+    const oppCls = opp.opportunity === 'hot' ? 'opp-hot' : opp.opportunity === 'warm' ? 'opp-warm' : 'opp-none';
+    const oppLabel = opp.opportunity === 'hot' ? '🔥 重点机会赛道' : opp.opportunity === 'warm' ? '👀 可持续观察' : '⏸ 暂缓';
+    const l4s = TRACKS[tk] || [];
+    html += `<div class="client-card">
+      <div class="client-header">
+        <div>
+          <div class="client-name">📊 赛道：${tk}</div>
+          <div class="client-track">📍 教育培训 / ${tk}，共 ${l4s.length} 个四级赛道</div>
+        </div>
+        <span class="opp-badge ${oppCls}">${oppLabel}</span>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:12px;color:#86868b;margin-bottom:6px;">下属四级赛道：</div>
+        <div class="level4-tags">${l4s.map(t=>`<span class="level4-tag">${t}</span>`).join('')}</div>
+      </div>
+      <div class="opp-section">
+        <div class="opp-title">💡 机会分析</div>
+        <div class="opp-items">${opp.oppText}</div>
+      </div>
+    </div>`;
+  });
 
-  box.className = 'result-box show ' + (score >= 2 ? 'green' : score === 1 ? 'orange' : 'red');
-
-  const labels = ['① 增速显著', '② 竞争尚少', '③ 内容供给不足'];
-  const results = [s1, s2, s3];
-  signals.innerHTML = labels.map((l, i) =>
-    `<span class="result-signal ${results[i] ? 'pass' : 'fail'}">${results[i] ? '✅' : '❌'} ${l}</span>`
-  ).join('');
-
-  if (score >= 2) {
-    title.textContent = `🔥 满足 ${score}/3 个信号——重点机会赛道`;
-    suggest.innerHTML = `建议立即行动：<br>
-    • <strong>找到已在该子赛道有成绩的客户</strong>，用 Skill 产出完整 Case 报告<br>
-    • 识别同赛道内<strong>还未入局</strong>的存量客户，主动推 SPU 拓展<br>
-    • 提案时用子赛道数据做背书，增加说服力`;
-  } else if (score === 1) {
-    title.textContent = `👀 满足 ${score}/3 个信号——可持续观察`;
-    suggest.innerHTML = `暂不具备全面投入条件，建议：<br>
-    • 每月跟踪该子赛道消耗环比变化<br>
-    • 关注是否有新客户入局（参战客户数变化）<br>
-    • 等待满足第 2 个信号时再启动报告`;
-  } else {
-    title.textContent = `⏸ 满足 ${score}/3 个信号——暂缓`;
-    suggest.innerHTML = `该子赛道当前机会不明显，资源建议优先投入其他赛道。<br>
-    • 可记录当前数据作为基线，半年后再复盘<br>
-    • 若客户有强烈意愿，可做轻量尝试，但不建议重仓`;
-  }
-
-  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  area.innerHTML = html || `<div class="result-empty">未找到相关数据</div>`;
 }
 
-// Init
-renderTabs();
-renderCards();
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+
+renderLevel3Tabs();
+renderLevel4Grid();
 </script>
 </body>
 </html>
