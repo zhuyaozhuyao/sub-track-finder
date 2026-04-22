@@ -89,11 +89,25 @@ body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft
   <div class="section">
     <div class="section-title">
       <span class="badge">Part 1</span>
-      浏览赛道结构（真实 BI 口径）
+      赛道层级浏览（真实 BI 口径）
     </div>
-    <div class="section-desc">点击三级赛道，查看下属四级赛道。数据来源：redcdm.dim_ads_onedash_brand_account_industry_df</div>
+    <div class="section-desc">
+      <span style="color:#ff2d55;font-weight:600;">一级：教育培训</span>
+      &nbsp;→&nbsp;
+      <span style="font-weight:600;">二级（Tab切换）</span>
+      &nbsp;→&nbsp;
+      <span>三级（卡片展示）</span>
+      &nbsp;·&nbsp;数据来源：redcdm.dim_ads_onedash_brand_account_industry_df
+    </div>
 
+    <div style="margin-bottom:12px;">
+      <span style="font-size:12px;color:#86868b;">📌 一级赛道：</span>
+      <span style="font-size:13px;font-weight:700;color:#ff2d55;background:#fff0f3;padding:4px 14px;border-radius:20px;margin-left:6px;">教育培训</span>
+      <span style="font-size:12px;color:#aaa;margin-left:8px;">↓ 选择二级赛道</span>
+    </div>
     <div class="track-selector" id="level3Tabs"></div>
+
+    <div style="font-size:12px;color:#86868b;margin-bottom:10px;" id="level4Label"></div>
     <div class="subtracks-grid" id="level4Grid"></div>
   </div>
 
@@ -128,19 +142,19 @@ body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft
 </div>
 
 <script>
-// ===== 真实赛道数据（来自 BI）=====
+// ===== 真实赛道数据（来自 BI · redcdm.dim_ads_onedash_brand_account_industry_df）=====
+// 一级：生服2 | 二级：教育培训 | 三级（Tab）→ 四级（卡片）
 const TRACKS = {
-  "中小学综合教育": ["其他","升学规划","学科辅导","语言培训","资料分享"],
-  "企业及拓展": ["其他","活动策划"],
-  "学历教育": ["升学规划","国际学校","成人本科","管理类硕士","高校招生"],
-  "幼儿教育": ["幼儿园","幼小衔接","托幼一体","早教启蒙"],
-  "成人兴趣": ["体育运动类","其他","养生健康类","声乐舞蹈类","文化艺术类"],
-  "教育培训": ["兴趣培训","其他","图书","学历教育","少儿教育","教辅工具","职业教育","语言及留学","课题辅导"],
-  "教辅": ["学习工具"],
-  "留学": ["其他","国际教育","留学求职","留学生活服务","留学申诉","留学申请","留学考试","留学辅导","背景提升"],
-  "素质教育": ["体育","其他","智育","美育"],
-  "职业教育": ["IT培训","其他","家政培训","技工技能培训","美业培训","职场/创业类培训","资格认证考试","餐饮类培训","驾考培训"],
-  "语言": ["中文","其他","剑桥英语","多语种","德语","思培","成人英语","日语","法语","西班牙语","雅思&托福","韩语"],
+  "职业教育":       ["IT培训","餐饮类培训","技工技能培训","美业培训","资格认证考试","职场/创业类培训","家政培训","驾考培训","其他"],
+  "语言":           ["雅思&托福","成人英语","日语","韩语","剑桥英语","多语种","德语","法语","西班牙语","思培","中文","其他"],
+  "留学":           ["留学申请","留学考试","背景提升","留学辅导","国际教育","留学求职","留学生活服务","留学申诉","其他"],
+  "中小学综合教育": ["学科辅导","升学规划","语言培训","资料分享","其他"],
+  "学历教育":       ["成人本科","管理类硕士","高校招生","国际学校","升学规划"],
+  "素质教育":       ["美育","体育","智育","其他"],
+  "幼儿教育":       ["早教启蒙","幼小衔接","托幼一体","幼儿园"],
+  "成人兴趣":       ["文化艺术类","声乐舞蹈类","体育运动类","养生健康类","其他"],
+  "教辅":           ["学习工具"],
+  "企业及拓展":     ["活动策划","其他"],
 };
 
 // ===== 客户数据库（示例，可替换真实 BI 数据）=====
@@ -202,13 +216,18 @@ function renderLevel3Tabs() {
 
 function renderLevel4Grid() {
   const grid = document.getElementById('level4Grid');
+  const label = document.getElementById('level4Label');
   const items = TRACKS[activeLevel3] || [];
+  if (label) label.textContent = `三级赛道（共 ${items.length} 个）：`;
   grid.innerHTML = items.map(item => `
     <div class="subtrack-card">
-      <div class="subtrack-name">📌 ${item}</div>
-      <div class="level4-tags">
-        <span class="level4-tag">四级赛道</span>
-        <span class="level4-tag">${activeLevel3}</span>
+      <div class="subtrack-name">${item}</div>
+      <div class="level4-tags" style="margin-top:8px;">
+        <span class="level4-tag" style="background:#fff0f3;color:#ff2d55;">教育培训</span>
+        <span style="font-size:11px;color:#aaa;margin:0 2px;">›</span>
+        <span class="level4-tag" style="background:#e8f4ff;color:#0066cc;">${activeLevel3}</span>
+        <span style="font-size:11px;color:#aaa;margin:0 2px;">›</span>
+        <span class="level4-tag">${item}</span>
       </div>
     </div>
   `).join('');
